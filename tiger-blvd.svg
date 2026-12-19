@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">Tiger Boulevard eastbound · Clemson, South Carolina</title>
+  <desc id="desc">US 123 from the east end of the Lake Hartwell bridge, through College Avenue, to Anderson Highway. North is up.</desc>
+  <defs>
+    <path id="route" d="M149 137 L220 139 277 144 349 153 460 171 630 200 705 213 721 218 761 224 783 224 852 237 941 252 973 257 1050 278"/>
+    <path id="arteries" d="M-5 130 L43 132 149 137 M1050 278 L1210 331
+      M819 -5 L823 98 Q823 110 815 132 L783 224 764 273 710 410
+      M1050 278 L1066 316 1110 410 M1018 270 Q1046 284 1062 308 M1066 316 Q1067 294 1089 291"/>
+    <path id="arrow" d="M-4 -4 L2 0 -4 4" stroke="#fff" stroke-width="3" fill="none"/>
+  </defs>
+  <rect width="1200" height="400" fill="#eeeae1"/>
+  <!-- Lake Hartwell shoreline, simplified from OpenStreetMap -->
+  <path fill="#acd6e5" d="M0 0 H312 Q322 5 316 20 Q316 24 355 53 T319 61 L259 57 256 45
+    Q245 42 229 49 Q217 52 186 9 Q177 -11 160 15 Q152 24 157 51 L149 71 156 84
+    Q157 102 167 122 L145 128 143 144 172 150 170 166 172 247 Q173 262 207 259
+    Q266 278 284 257 Q321 259 326 239 Q328 225 389 209 L445 194 Q474 185 472 202
+    Q470 219 490 217 L488 203 Q506 247 544 229 L562 236 Q583 232 597 250 L622 255
+    Q643 293 629 301 L620 325 607 321 Q603 268 506 299 Q499 284 453 282 L411 267
+    Q353 279 346 320 Q322 355 357 404 L332 411 304 378 Q276 355 224 404 H187
+    Q173 337 127 328 Q83 339 98 404 H0 V142 H44 V121 H0 V82 H35 Q55 70 35 56 H0Z"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="white" stroke-width="6" d="M192 222 L251 223 256 142 M253 213 L329 188
+      M363 -8 L390 32 416 65 744 168 871 211 916 220 941 232 M390 32 L395 -7
+      M674 145 L705 60 M744 168 L779 69 823 98 M779 69 L753 0 M779 69 L733 53 671 -8
+      M445 -8 Q426 4 454 15 L873 151 1032 199 Q1053 237 1030 234 L953 232
+      M612 66 Q632 20 616 18 L521 -12 M855 204 L886 119 865 -10 M886 119 Q961 79 947 51 Q940 23 981 0
+      M947 51 Q979 58 1008 46 T1069 55 Q1190 61 1208 36 M986 152 L992 124 983 117 984 83
+      M916 220 L935 170 Q941 135 964 145 Q994 157 1020 152 L1032 199 M1020 152 Q1079 142 1138 180 T1180 131 Q1157 94 1206 85
+      M1038 211 L1094 194 M1098 284 L1210 320 M1127 294 L1125 312 1210 340 M1156 271 H1204
+      M1167 404 Q1165 371 1206 383 M1090 367 Q1114 367 1143 411
+      M941 252 L936 282 967 293 1058 337 1073 368 1090 367
+      M764 273 L716 257 721 218 M740 337 L817 370 800 410 M759 410 L795 323 Q800 308 839 323
+      M842 309 L838 331 817 370 M838 331 L918 358 972 359 1052 392 1067 410 M862 377 L847 410
+      M566 389 L595 376 M623 408 L595 376 570 328 Q554 309 533 335 T492 350 Q469 307 447 315 L402 298
+      M376 330 Q376 385 429 358 Q459 347 448 407 M280 390 V410 M132 377 L151 409"/>
+    <path stroke="white" stroke-width="9" d="M635 201 Q615 241 650 271 Q663 337 690 347 L729 363"/>
+    <path stroke="#b8b6b4" stroke-width="3" stroke-dasharray="7 6"
+          d="M-5 69 L321 73 Q415 73 491 97 L911 232 Q986 260 1069 237 L1210 188"/>
+    <use xlink:href="#arteries" stroke="#d5d0c8" stroke-width="17"/>
+    <use xlink:href="#arteries" stroke="white" stroke-width="13"/>
+    <use xlink:href="#route" stroke="white" stroke-width="23"/>
+    <use xlink:href="#route" stroke="#aa3912" stroke-width="16"/>
+    <use xlink:href="#route" stroke="#f45a21" stroke-width="12"/>
+    <use xlink:href="#arrow" transform="translate(220 139) rotate(3)"/>
+    <use xlink:href="#arrow" transform="translate(337 151) rotate(8)"/>
+    <use xlink:href="#arrow" transform="translate(498 177) rotate(10)"/>
+    <use xlink:href="#arrow" transform="translate(650 204) rotate(10)"/>
+    <use xlink:href="#arrow" transform="translate(884 242) rotate(10)"/>
+    <use xlink:href="#arrow" transform="translate(980 259) rotate(15)"/>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+    <text x="155" y="303" font-size="22" fill="#346b82" font-style="italic">Lake Hartwell</text>
+    <text transform="translate(462 139) rotate(9)" font-size="22" font-weight="bold" fill="#392450">Tiger Blvd</text>
+    <text transform="translate(609 52) rotate(18)" font-size="16" fill="#736e69">Calhoun St</text>
+    <text transform="translate(692 292) rotate(71)" font-size="16" fill="#736e69">Keowee Trl</text>
+    <g stroke="#392450" stroke-width="3" fill="#392450">
+      <path d="M149 137 V88 M783 224 V164 M1050 278 V221"/>
+      <rect x="36" y="28" width="226" height="65" rx="10"/>
+      <rect x="691" y="101" width="184" height="65" rx="10"/>
+      <rect x="937" y="157" width="226" height="65" rx="10"/>
+      <circle cx="149" cy="137" r="12" stroke="white" stroke-width="5"/>
+      <circle cx="783" cy="224" r="11" fill="white" stroke-width="6"/>
+      <circle cx="1050" cy="278" r="12" stroke="white" stroke-width="5"/>
+    </g>
+    <g fill="#ffb89c" font-size="14" font-weight="bold" letter-spacing="2">
+      <text x="149" y="51">START</text>
+      <text x="783" y="124">VIA</text>
+      <text x="1050" y="180">END</text>
+    </g>
+    <g fill="white" font-size="21" font-weight="bold">
+      <text x="149" y="78">Bridge east end</text>
+      <text x="783" y="151">College Ave</text>
+      <text x="1050" y="207">Anderson Hwy</text>
+    </g>
+    <g fill="#392450" font-size="17" font-weight="bold">
+      <text x="1147" y="39">N</text>
+      <path d="M1147 47 L1136 80 1147 73 1158 80Z"/>
+      <text x="90" y="359">250 m</text>
+      <path d="M34 367 V374 H146 V367" fill="none" stroke="#392450" stroke-width="3"/>
+    </g>
+    <text x="1180" y="388" text-anchor="end" font-size="14" fill="#554e5d"
+          stroke="#eeeae1" stroke-width="5" paint-order="stroke">© OpenStreetMap contributors</text>
+  </g>
+</svg>
