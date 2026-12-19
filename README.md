@@ -1,64 +1,101 @@
 # Tiger Boulevard traffic monitor
 
-Measure the **eastbound drive on US 123 in Clemson, SC**, from the east end of the Lake Hartwell bridge coming from Seneca, through College Avenue, to Anderson Highway. One [HERE Routing v8 request](https://docs.here.com/routing/reference/routing-api-v8-calculateroutes) per scan covers the entire drive, about 1.3 miles. It estimates travel time and delay, not vehicle counts.
+One [HERE Traffic API v7 flow request](https://docs.here.com/traffic-api/docs/how-to-request-flow-data) checks **both directions** of US 123 in Clemson, South Carolina. The monitor reports three congestion readings per direction, from the Clemson end of the bridge through the College Avenue light.
 
-![Eastbound route from the bridge through College Avenue to Anderson Highway](tiger-blvd.svg)
+![Three sections of Tiger Boulevard in both directions](tiger-blvd.svg)
 
-The map shows the intended route, not live traffic. [traffic.py](traffic.py) supplies the coordinates and an eastbound heading directly. Pass-through points on Tiger Boulevard, including the eastbound approach to College Avenue and the intersection itself, guide HERE without adding stops or geocoding requests. HERE can still route around closures between points. Map and coordinates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+## Try it without a key
 
-## Daily schedule
-
-All times are local to Clemson (`America/New_York`), including daylight saving time. The server can run on UTC.
-
-| First scan | Last scan | Interval | Requests |
-| --- | --- | ---: | ---: |
-| 7:00 am | 11:45 am | 15 minutes | 20 |
-| 12:00 pm | 8:55 pm | 5 minutes | 108 |
-| 9:00 pm | 11:50 pm | 10 minutes | 18 |
-| Midnight to before 7:00 am | No scans | — | 0 |
-
-That's **146 requests per full day**, 4,380 in 30 days or 4,526 in 31 days for one running monitor. Manual checks are extra. Check the transaction and rate limits for your HERE plan.
-
-## Run it
-
-Use Python 3.9+ with a time zone database. No packages are needed in this Codespace. On systems without IANA time zones, install `tzdata` with `python3 -m pip install tzdata`.
-
-1. Try the original fictional example offline, without a key:
-
-   ```sh
-   python3 traffic.py --sample
-   ```
-
-2. Get an API key with **HERE Routing API v8** access from the [HERE platform](https://platform.here.com/). Enter it at the hidden prompt, or set `HERE_API_KEY` as a secret in your server or Codespace environment. Don't put the key in source code, command arguments, or logs.
-
-3. Start the monitor and leave it running:
-
-   ```sh
-   python3 traffic.py --watch
-   ```
-
-   The first scheduled time appears on standard error. The monitor runs once in each scheduled minute, waits overnight, and skips missed slots instead of trying to reconstruct past traffic. Stop with Ctrl+C. A suspended Codespace won't collect readings; for continuous monitoring, run one instance on an always-on host.
-
-For a single check right now, use `python3 traffic.py --once`. It refuses to make a request between midnight and 7:00 am.
-
-## Read the results
-
-`--watch` writes one JSON line per successful scan to standard output. Example with fictional values:
-
-```json
-{"checked_at": "2026-12-19T15:05:00-05:00", "travel_time_seconds": 225, "delay_seconds": 75}
-```
-
-That means a **3 minute 45 second** trip, including **1 minute 15 seconds** of delay. HERE's [duration](https://docs.here.com/routing/docs/routing-v8-duration) uses available traffic information for a departure now. Delay is the total duration minus the same route's free-flow `baseDuration`, floored at zero. The values cover the full drive, not just the wait at College Avenue.
-
-`--once` and `--sample` print the same two time fields without a timestamp. Diagnostics go to standard error. A failed check doesn't produce a fake reading. The monitor waits for the next slot after transient failures; invalid requests and authorization errors (HTTP 400, 401, 403) stop it.
-
-No history is stored by default. If your HERE terms permit retention, append the timestamped output to a local file with `python3 traffic.py --watch >> traffic.jsonl` **instead of** starting a second monitor.
-
-## Test offline
+From this folder, run the fictional example through the terminal reader.
 
 ```sh
+python3 traffic.py --sample | python3 read_traffic.py
+```
+
+The reader shows eastbound and westbound traffic side by side. The **Wendy’s / College Ave** row covers the intersection approach. Check the Wells Fargo / Wendy’s row to see whether traffic is also slow farther back. Traffic flow alone cannot pinpoint the last car in a queue.
+
+Use Python 3.9+ with SQLite and an IANA time zone database. Most Mac and Linux systems have both. If Python reports that it cannot find `America/New_York`, install `tzdata` with `python3 -m pip install tzdata`.
+
+## Check live coverage
+
+Use a [HERE API key with Traffic API v7 access](https://docs.here.com/traffic-api/docs/send-request-readme). Run one check and enter the key at the hidden prompt. For unattended use, supply `HERE_API_KEY` through your server's secret settings. Keep it out of the source, logs, and command arguments.
+
+```sh
+python3 traffic.py --once --latest latest.json
+python3 read_traffic.py < latest.json
+```
+
+The first command uses one request. The second reads the local file for free. A useful first test is during the afternoon rush. Check that both directions have data, that the section nearest College Ave has live coverage, and whether the reader marks any shared measurements with an asterisk. Confirm the timestamp of the reading, particularly after a failed check.
+
+## Run on a server
+
+Start one watcher on an always-on host. It follows the schedule below until stopped with Ctrl+C. If you want a file your server can read, use a dedicated filename in a writable directory.
+
+```sh
+python3 traffic.py --watch --latest latest.json
+```
+
+Each successful scan prints one JSON object on a single line to standard output. Messages and errors go to standard error. The optional `--latest` file is replaced atomically so a reader always sees a complete snapshot. No traffic history is kept by the monitor. For a scrolling terminal display, run `python3 traffic.py --watch | python3 read_traffic.py` in place of the command above.
+
+## Read the numbers
+
+To read just the eastbound approach from another Python program, open the latest file afresh on each check.
+
+```python
+import json
+from pathlib import Path
+
+data = json.loads(Path("latest.json").read_text())
+approach = data["eastbound"]["wendys_to_college_ave"]
+print(data["checked_at"], approach["jam_factor"] if approach else None)
+```
+
+| Road section | Key under `eastbound` | Key under `westbound` |
+| --- | --- | --- |
+| Bridge / Wells Fargo | `bridge_to_wells_fargo` | `wells_fargo_to_bridge` |
+| Wells Fargo / Wendy’s | `wells_fargo_to_wendys` | `wendys_to_wells_fargo` |
+| Wendy’s / College Ave | `wendys_to_college_ave` | `college_ave_to_wendys` |
+
+| Field | Meaning |
+| --- | --- |
+| `jam_factor` | Average congestion score over covered road. 0 means free flow. Higher means worse. A reported closure anywhere in the section sets it to 10. |
+| `speed_mph`, `free_flow_mph` | Average reported speed and uncongested reference speed, converted to miles per hour. Missing speeds are `null`. |
+| `coverage_pct` | Percentage of the section with a usable congestion score. |
+| `live_pct` | Percentage of the entire section with real-time speed data. [HERE defines real-time confidence](https://docs.here.com/traffic-api/docs/flow) as above 0.70. A lower-confidence estimate can be based on history or the speed limit. |
+| `confidence` | Lowest reported confidence on the covered part, or `null` if unknown. |
+| `shared_reading` | True if a single HERE measurement contributes to multiple sections. These sections may have identical values. |
+
+A missing section is `null`. **Zero is an actual congestion reading.** If a direction is missing, the monitor still reports the available direction. A total failure leaves the last good file untouched. Check `checked_at` (local scan time) and `source_updated` (HERE's timestamp when supplied) before treating a snapshot as current. The first file appears only after a successful scan.
+
+### How readings are assigned
+
+The standard query requests road shapes around the bridge and College Avenue. [tiger_blvd.py](tiger_blvd.py) matches those shapes to the road at roughly 5 m intervals, allowing 20 m on either side of the centerline. It excludes steep crossing roads and ignores points beyond the endpoints. On this nearly east-west stretch, travel toward increasing longitude indicates eastbound traffic. The code follows [HERE's sub-segments](https://docs.here.com/traffic-api/docs/flow) in travel order, preferring the higher-confidence reading at overlapping points. The intervals weight longer portions of road more heavily. Actual resolution depends on HERE coverage. A narrow parallel road or an imprecise shape can affect the match.
+
+The business names mark positions along US 123. The road geometry and landmarks come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Schedule and request limit
+
+All times follow Clemson local time (`America/New_York`), even on a UTC server.
+
+| First check | Last check | Interval | Requests |
+| --- | --- | --- | ---: |
+| 00:00 | 01:45 | 15 minutes | 8 |
+| 02:00 | 04:59 | Paused | 0 |
+| 05:00 | 10:45 | 15 minutes | 24 |
+| 11:00 | 15:50 | 10 minutes | 30 |
+| 16:00 | 20:55 | 5 minutes | 60 |
+| 21:00 | 23:45 | 15 minutes | 12 |
+| **Daily total** | | | **134** |
+
+The watcher skips missed checks and runs the repeated fall-back hour once. Manual checks also respect the 02:00–05:00 pause. A continuous run covers 4,020 scheduled requests in 30 local days or 4,154 in 31.
+
+```sh
+python3 traffic.py --status
 python3 -m unittest -v
 ```
 
-The tests simulate HERE and the clock, including the overnight waits when daylight saving time changes.
+Both commands work offline. Status reports the local counter, its database path and the next scheduled slot. Each manual or scheduled attempt counts before it is sent, even if the request fails. The watcher pauses at **4,800 requests** until the next [UTC billing month](https://docs.here.com/usage/docs/cost-management-usage-service). A manual check at the limit exits with an error.
+
+Keep `~/.local/state/tiger-blvd/usage.sqlite3` across restarts. To choose another persistent location, set `TRAFFIC_USAGE_DB` to an absolute file path for every process. The database contains the monthly count and last scheduled minute, never the API key. Copies sharing the file cannot claim the same scheduled minute twice. Usage from other servers, deleted databases, or other HERE clients is outside this local limit. Check the account's remaining allowance before starting.
+
+The watcher skips to the next slot after network failures, rate limits or unusable readings. HTTP 400, 401 and 403 stop it so you can correct configuration or access issues.
